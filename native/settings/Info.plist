@@ -7,8 +7,8 @@
   <key>CFBundleIdentifier</key><string>local.heyjarvis.launcher</string>
   <key>CFBundleExecutable</key><string>HeyJarvis</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>12</string>
-  <key>CFBundleShortVersionString</key><string>2.1.2</string>
+  <key>CFBundleVersion</key><string>13</string>
+  <key>CFBundleShortVersionString</key><string>0.0.1</string>
   <key>CFBundleURLTypes</key>
   <array><dict>
     <key>CFBundleURLName</key><string>local.heyjarvis.call</string>
