@@ -19,7 +19,7 @@ One client can expose multiple assistants. The strings below identify the instal
 
 ## How a call reaches the client
 
-1. The Dock, Vocal Shortcuts, and the local listener all reach `quickCall()` in [main.swift](../native/settings/main.swift). The shortcut identifies this Mac’s default call action. The assistant ID lives in a separate preference.
+1. Dock clicks and macOS Vocal Shortcuts both reach `quickCall()` in [main.swift](../native/settings/main.swift). The shortcut identifies this Mac’s default call action. The assistant ID lives in a separate preference.
 2. [QuickCall.swift](../native/settings/QuickCall.swift) resolves the saved choice against the installed clients. [Client.swift](../native/settings/Client.swift) checks Dot availability during initial selection.
 3. [DialerEngine.swift](../native/DialerEngine.swift) handles Dot and Codex. [Call.swift](../native/clients/Call.swift) handles Claude, Doubao, and Cursor. All adapters share one pending request. Pausing calls or changing assistants cancels pending work.
 

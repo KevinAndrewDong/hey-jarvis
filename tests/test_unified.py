@@ -1,4 +1,5 @@
 """Real signatures, disposable keys, no login keychain, calls or TCC prompts."""
+import os
 import plistlib
 from pathlib import Path
 import tempfile
@@ -8,23 +9,22 @@ from unittest.mock import patch
 from native import install as i
 
 
-class RuntimeChecks(unittest.TestCase):
-    def test_preflight_before_creating_signing_identity(self):
-        with patch.object(i, "inspect_install"), patch.object(i.shutil, "which", return_value=None), \
-                patch.object(i, "identity", side_effect=AssertionError("created a key before checking uv")):
-            with self.assertRaisesRegex(i.Error, "uv"):
-                i.install("--prepare")
+class BundleChecks(unittest.TestCase):
+    def test_launcher_has_no_microphone_permission(self):
+        info = plistlib.loads((i.NATIVE / "settings/Info.plist").read_bytes())
+        self.assertNotIn("NSMicrophoneUsageDescription", info)
 
-    def test_retry_after_interrupted_dependency_download(self):
+    def test_build_with_system_tools_only(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(i, "SUPPORT", Path(tmp)), \
-                patch.object(i, "run", side_effect=i.Error("interrupted")) as run:
-            runtime = Path(tmp) / "Runtime/bin/python"
-            runtime.parent.mkdir(parents=True)
-            runtime.touch()
-            with self.assertRaisesRegex(i.Error, "interrupted"):
-                i.build(Path(tmp) / i.APP_NAME, None, model=Path(tmp))
-            run.assert_called_once_with("uv", "pip", "install", "--python", runtime,
-                                        "-r", i.NATIVE / "requirements.txt")
+                patch.dict(os.environ, {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin"}):
+            app = Path(tmp) / i.APP_NAME
+            i.build(app)
+            contents = app / "Contents"
+            self.assertTrue((contents / "MacOS/HeyJarvis").is_file())
+            self.assertFalse((Path(tmp) / "Runtime").exists())
+            self.assertEqual({p.name for p in (contents / "Resources").iterdir()},
+                             {"Call.shortcut", "HeyJarvis.icns"})
+            self.assertNotIn(b"AVFoundation.framework", i.run("/usr/bin/otool", "-L", contents / "MacOS/HeyJarvis"))
 
 
 class Unified(unittest.TestCase):

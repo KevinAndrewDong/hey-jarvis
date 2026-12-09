@@ -199,37 +199,17 @@ def replace(new, target, activate, expected=None):
         raise
 
 
-def build(app, cert, model=None):
+def build(app):
     contents = app / "Contents"
     resources = contents / "Resources"
     binary = contents / "MacOS/HeyJarvis"
     resources.mkdir(parents=True)
     binary.parent.mkdir()
     shutil.copyfile(NATIVE / "settings/Info.plist", contents / "Info.plist")
-    for src in [NATIVE / "settings/HeyJarvis.icns", NATIVE / "setup/Call.shortcut",
-                ROOT / "native_listener.py", ROOT / "wake.py", ROOT / "model_files.py"]:
+    for src in [NATIVE / "settings/HeyJarvis.icns", NATIVE / "setup/Call.shortcut"]:
         shutil.copyfile(src, resources / src.name)
-    runtime = SUPPORT / "Runtime/bin/python"
-    if not runtime.exists():
-        run("uv", "venv", "--python", "3.12", SUPPORT / "Runtime")
-    # An interrupted install can leave a usable interpreter with missing wheels.
-    run("uv", "pip", "install", "--python", runtime, "-r", NATIVE / "requirements.txt")
-    sys.path.insert(0, str(ROOT))
-    import model_files
-    bundled = resources / "model"
-    bundled.mkdir()
-    if model is None:
-        model_files.bundle_model(bundled)
-    else:
-        model_files.verify(model)
-        for name in model_files.DIGESTS:
-            shutil.copyfile(model / name, bundled / name)
-        model_files.verify(bundled)
     run("/usr/bin/swiftc", "-swift-version", "5", "-target", "arm64-apple-macos13.0",
         *sources(), "-o", binary)
-    sign(app, cert)
-    run(binary, "--check")
-    run(runtime, "-B", "-m", "tests.check_bundle", binary)
 
 
 def inspect_install(apps, support):
@@ -263,8 +243,6 @@ def install(mode):
             raise Error("尚未安装")
         print("应用签名、标识和单应用结构已核对")
         return
-    if not shutil.which("uv"):
-        raise Error("未找到 uv。请安装到 ~/.local/bin、/opt/homebrew/bin 或 /usr/local/bin 后重试。")
     first = not target.exists()
     cert = identity(SUPPORT, first)
     current = [] if first else [target]
@@ -273,11 +251,13 @@ def install(mode):
     committed = False
     try:
         new = work / APP_NAME
-        build(new, cert, None if first else target / "Contents/Resources/model")
+        build(new)
+        sign(new, cert)
+        run(new / "Contents/MacOS/HeyJarvis", "--check")
         if not first:
             verify_pair(target, new, cert)
         if mode == "--prepare":
-            print("新版已通过构建、签名与本地唤醒测试")
+            print("新版已通过构建与签名检查")
             return
         stop = work / "stop"
         run("/usr/bin/swiftc", NATIVE / "installer/Stop.swift", "-o", stop)

@@ -106,19 +106,16 @@ struct Controls {
         return .other
     }
 
-    func press(_ action: VoiceButton, in app: NSRunningApplication, cancelled: () -> Bool = { false }) -> Bool {
+    func pressStart(in app: NSRunningApplication, cancelled: () -> Bool) -> Bool {
         guard app.bundleIdentifier == "com.openai.codex", !app.isTerminated,
-              app.isActive, !cancelled(), let button = action == .start ? start : end else { return false }
-        guard action.requiresClick(for: destination) else {
-            return AXUIElementPerformAction(button, kAXPressAction as CFString) == .success
-        }
+              app.isActive, !cancelled(), end == nil, let button = start else { return false }
         // Electron can acknowledge AXPress without starting either call.
         // Wait for the hit test to agree with the AX tree. Never retry a click.
         guard let window = window else { return false }
         return Self.clickVisible(button, in: app, window: window, cancelled: cancelled) {
             [kAXDescriptionAttribute, kAXTitleAttribute, kAXHelpAttribute].contains(where: {
                 guard let title = attribute(button, $0) as? String else { return false }
-                return VoiceButton(title, for: destination) == action
+                return VoiceButton(title, for: destination) == .start
             })
         }
     }
@@ -183,56 +180,28 @@ struct Controls {
     }
 }
 
-struct CallResult {
-    var message: String
-    var window: AXUIElement?
-}
-
-func operate(_ action: VoiceButton, in app: NSRunningApplication, destination: Destination,
-             ownedWindow: AXUIElement?, cancelled: () -> Bool) -> CallResult {
+func startVoiceCall(in app: NSRunningApplication, destination: Destination, cancelled: () -> Bool) -> String {
     var controls = Controls(app, destination: destination)
     for _ in 0..<6 {
         if cancelled() || !app.isActive || controls.end != nil || controls.start != nil { break }
         Thread.sleep(forTimeInterval: 0.38)
         controls = Controls(app, destination: destination)
     }
-    if action == .start, controls.end != nil {
-        return CallResult(message: "官方通话界面已打开", window: ownedWindow)
-    }
-    if action == .end {
-        guard let owned = ownedWindow, let current = controls.window, CFEqual(current, owned),
-              controls.end != nil else {
-            return CallResult(message: "未找到原通话，未操作其他窗口", window: ownedWindow)
+    if controls.end != nil { return "官方通话界面已打开" }
+    guard !cancelled(), controls.pressStart(in: app, cancelled: cancelled) else {
+        if controls.start != nil {
+            return "请让 " + destination.rawValue + " 通话按钮保持可见后重试"
         }
+        return destination == .dot ? "未找到 Dot 通话按钮，请检查是否已选好 Dot" : "未找到 Codex 语音按钮，请检查客户端和授权"
     }
-    guard !cancelled(), controls.press(action, in: app, cancelled: cancelled) else {
-        if action.requiresClick(for: destination), (action == .start ? controls.start : controls.end) != nil {
-            return CallResult(message: "请让 " + destination.rawValue + " 通话按钮保持可见后重试", window: ownedWindow)
-        }
-        let hint = destination == .dot ? "未找到 Dot 通话按钮，请检查是否已选好 Dot" : "未找到 Codex 语音按钮，请检查客户端和授权"
-        return CallResult(message: hint, window: ownedWindow)
-    }
-    let startingCodex = destination == .codex && action == .start
-    let deadline = ProcessInfo.processInfo.systemUptime + (startingCodex ? 12.0 : 3.5)
+    let deadline = ProcessInfo.processInfo.systemUptime + (destination == .codex ? 12.0 : 3.5)
     while ProcessInfo.processInfo.systemUptime < deadline {
         Thread.sleep(forTimeInterval: 0.45)
         if cancelled() || !app.isActive { break }
-        let updated = Controls(app, destination: destination, within: controls.window, checkingStart: startingCodex)
-        if let failure = updated.failure {
-            return CallResult(message: failure.message, window: nil)
-        }
+        let updated = Controls(app, destination: destination, within: controls.window, checkingStart: destination == .codex)
+        if let failure = updated.failure { return failure.message }
         if updated.window == nil { break }
-        if action == .start, updated.end != nil {
-            return CallResult(message: "官方通话界面已打开", window: controls.window)
-        }
-        if action == .end, updated.start != nil {
-            return CallResult(message: "已退出通话界面，继续待机", window: nil)
-        }
+        if updated.end != nil { return "官方通话界面已打开" }
     }
-    if destination == .dot {
-        return CallResult(message: action == .start ? "尚未确认拨通，请查看 Dot 界面" : "尚未确认挂断，请查看 Dot 界面",
-                          window: ownedWindow)
-    }
-    return CallResult(message: action == .start ? "尚未确认接通，请查看 Codex 语音界面" : "尚未确认挂断，请查看 Codex 语音界面",
-                      window: action == .start ? nil : ownedWindow)
+    return destination == .dot ? "尚未确认拨通，请查看 Dot 界面" : "尚未确认接通，请查看 Codex 语音界面"
 }

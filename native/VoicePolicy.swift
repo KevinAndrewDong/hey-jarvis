@@ -14,15 +14,6 @@ enum Destination: String {
     }
 }
 
-enum WakeMode {
-    case system, local
-
-    init(supported: Bool, preferLocal: Bool) {
-        self = supported && !preferLocal ? .system : .local
-    }
-    var usesMicrophone: Bool { self == .local }
-}
-
 // Main-thread state shared by every adapter. Workers only inspect isCancelled.
 final class CallRequests {
     private let defaults: UserDefaults
@@ -108,8 +99,6 @@ struct ShortcutLaunch {
 enum VoiceButton {
     case start, end
 
-    func requiresClick(for destination: Destination) -> Bool { destination == .dot || self == .start }
-
     static func clickPoint(in frame: CGRect) -> CGPoint? {
         guard !frame.isInfinite, !frame.isNull, frame.midX.isFinite, frame.midY.isFinite,
               (5...320).contains(frame.size.width), (5...120).contains(frame.size.height) else { return nil }
@@ -172,17 +161,15 @@ enum CodexVoiceFailure {
 struct VoiceGate {
     private var busy = false
     private var nextTime = 0.0
-    private(set) var started = false
 
-    mutating func accept(_ action: VoiceButton, at time: Double) -> Bool {
-        guard !busy, time >= nextTime, action == .start || started else { return false }
+    mutating func accept(at time: Double) -> Bool {
+        guard !busy, time >= nextTime else { return false }
         busy = true
         return true
     }
 
-    mutating func done(started: Bool, at time: Double) {
+    mutating func done(at time: Double) {
         busy = false
-        self.started = started
         nextTime = time + 2
     }
 }

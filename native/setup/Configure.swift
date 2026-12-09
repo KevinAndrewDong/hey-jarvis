@@ -18,7 +18,7 @@ struct Configure {
     func run() async throws {
         await status(0, "请按系统提示，在辅助功能中允许「Hey Jarvis」操作通话按钮。")
         var state = readState(verified: isPinned())
-        guard state.verified, state.system else { throw SetupError(state.reason ?? "请检查「Hey Jarvis」。") }
+        guard state.verified, state.supported else { throw SetupError(state.reason ?? "请检查「Hey Jarvis」。") }
         state = try await wait("请检查 Hey Jarvis 的辅助功能权限和菜单栏暂停状态，再重试。", seconds: 150) {
             let current = readState(verified: true)
             guard AXIsProcessTrusted(), current.running, !current.status.isEmpty, current.status != "正在检查权限",

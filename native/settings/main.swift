@@ -1,22 +1,12 @@
 import SwiftUI
 import ApplicationServices
 
-signal(SIGPIPE, SIG_IGN)
 if CommandLine.arguments.contains("--check-access") {
     print(AXIsProcessTrusted() ? "AX=allowed" : "AX=missing")
     print("handler=" + (NSWorkspace.shared.urlForApplication(toOpen: URL(string: "heyjarvis://check-only")!)?.path ?? "none"))
     print("pin=" + (isPinned() ? "ok" : "invalid"))
     exit(0)
 }
-
-// File-only test mode never instantiates NSApplication, the microphone or AX.
-if CommandLine.arguments.contains("--check-pcm") {
-    let p = worker(VoiceShortcut.preferred.phrase)
-    try p.run()
-    p.waitUntilExit()
-    exit(p.terminationStatus)
-}
-
 
 if CommandLine.arguments.contains("--check") {
     if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
@@ -42,7 +32,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
     func application(_ application: NSApplication, open urls: [URL]) {
         let dialer = phone.dialer
         let valid = guide == nil && !wantsCall && dialer.pending == nil
-            && dialer.mode == .system && !dialer.paused && isPinned() && dialer.links.accepts(urls)
+            && CallState.supportsVocalShortcuts && !dialer.paused && isPinned() && dialer.links.accepts(urls)
         if shortcutLaunch.receive(valid: valid) { quickCall() }
     }
 
@@ -68,7 +58,6 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
         phone.presentGuide = { [weak self] in self?.showGuide() }
         phone.dialer.cancelSelection = { [weak self] in self?.wantsCall = false }
         phone.discoverDefault = { [weak self] in self?.resolve(providers()) }
-        phone.dialer.requestDefault = { [weak self] in self?.quickCall() }
         phone.dialer.startMenu()
         let menu = NSMenu()
         let app = menu.addItem(withTitle: "Hey Jarvis", action: nil, keyEquivalent: "")
@@ -120,7 +109,7 @@ final class Launcher: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuD
             button.target = self
         }
         menu.addItem(.separator())
-        if phone.dialer.mode == .system {
+        if CallState.supportsVocalShortcuts {
             menu.addItem(withTitle: "语音唤醒设置…", action: #selector(voiceSetup), keyEquivalent: "").target = self
         }
         menu.addItem(withTitle: "设置…", action: #selector(settings), keyEquivalent: quit ? "," : "").target = self

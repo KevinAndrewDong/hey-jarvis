@@ -1,12 +1,12 @@
 # Set up Hey Jarvis
 
-**Start with a Dock call.** Once it works, add a wake phrase. The app currently displays its controls in Simplified Chinese. This guide gives English descriptions and preserves the exact shortcut name you need for manual setup.
+**Start with a Dock call.** On macOS 15 or later, you can also add a wake phrase. The app currently displays its controls in Simplified Chinese. This guide gives English descriptions and preserves the exact shortcut name you need for manual setup.
 
 ## Make your first call
 
 1. Sign in to a [supported client](../README.md#supported-assistants) and finish its onboarding. For Dot, select a Dot in ChatGPT. For Claude or Doubao, open the chat you want to use. For Cursor, open the Agents Window with an empty prompt.
 2. Open `/Applications/Hey Jarvis.app`. Under **System Settings → Privacy & Security → Accessibility**, allow Hey Jarvis. The setup assistant and dialer share this permission. Your voice client may request its own microphone access.
-3. Keep Hey Jarvis in the Dock. For click-only use, choose **Set Up Later** in the voice setup window. On macOS 13 and 14 you can decline the local listener’s microphone request.
+3. Keep Hey Jarvis in the Dock. On macOS 13 and 14, use the Dock alone. On macOS 15 or later, choose **Set Up Later** to skip voice activation.
 4. Right-click the running app’s Dock icon and select an assistant. Click the icon once to call. End the call in the client before switching to another assistant.
 
 ## Choose your assistant
@@ -21,7 +21,7 @@ In Cursor, look for **Start voice chat** next to the dictation button. Hey Jarvi
 
 ## Enable hands-free calling
 
-On **macOS 15 or later**, use Vocal Shortcuts. The same shortcut follows your default assistant.
+On **macOS 15 or later**, use Vocal Shortcuts. The same shortcut follows your default assistant. If you already recorded a phrase in Vocal Shortcuts, keep it. If your phrase was stored only in a previous version of Hey Jarvis, record it once in macOS.
 
 1. Right-click the Dock icon and choose **Voice Activation Setup**, then **Start Setup**.
 2. Confirm the shortcut import if prompted. The setup assistant reuses a matching shortcut and an existing phrase for the same action.
@@ -38,12 +38,9 @@ If setup stops, look for duplicate shortcuts, mismatched links, conflicting phra
 
 ## Microphone and pause controls
 
-| Mode | Who listens | How to stop listening |
-| --- | --- | --- |
-| Vocal Shortcuts on macOS 15 or later | macOS listens for the phrase, even after Hey Jarvis quits. | Turn off Vocal Shortcuts in System Settings. This affects all system phrases. |
-| Local listening, the default on macOS 13 and 14 | Hey Jarvis uses the microphone continuously to recognize an English or Chinese phrase on the Mac. | Pause listening in the menu bar or quit Hey Jarvis. |
+Hey Jarvis does not request microphone access. On macOS 15 or later, macOS listens for your phrase while Vocal Shortcuts is enabled. The microphone indicator can remain visible even after you quit Hey Jarvis. To stop recognition, turn off **System Settings → Accessibility → Vocal Shortcuts**. This affects all system phrases.
 
-Both modes show the microphone indicator. If you switch to local listening from the menu bar, turn off any redundant system trigger. Local listening defaults to “Hey Jarvis”. Its optional spoken hang-up command, `挂断通话`, works only for Dot or Codex calls that Hey Jarvis started and can still match to the original window.
+Your assistant uses its own microphone permission during a call. End the call in the assistant’s app.
 
 **Pause** in the Hey Jarvis menu bar blocks new Dock and voice calls, cancels pending requests, and persists across restarts. Resume from the same menu. Pausing leaves an active call and macOS voice recognition running.
 
@@ -51,12 +48,14 @@ Both modes show the microphone indicator. If you switch to local listening from 
 
 | Symptom | What to check |
 | --- | --- |
-| The build stopped or cannot find uv | Install uv in `~/.local/bin`, `/opt/homebrew/bin`, or `/usr/local/bin`. Reconnect to the internet and rerun `zsh native/build.sh`. |
+| The build stopped | Run `xcode-select -p` to check for Command Line Tools. Make sure you can write to `/Applications`. |
 | A Dock click works but the phrase does nothing | Run the shortcut in Apple Shortcuts. Then check that Vocal Shortcuts is enabled and that the recorded phrase points to the same shortcut. |
 | The menu is empty or a click does nothing | Check the [expected client path](voice-providers.md#registered-clients), Accessibility access, and the pause state in the menu bar. |
 | A chat opens without audio | Start a call directly in the client. Check sign-in, microphone access, and connection errors. Wait for banners covering the call control to disappear. |
 | An update prompts for Keychain access | Check access to the Hey Jarvis Local key for `/usr/bin/codesign`. Limit access to trusted tools. See [signing and updates](../SECURITY.md#signing-and-updates). |
 
-Run `zsh native/build.sh --check` to inspect an existing installation. To build and sign without replacing the installed app, run `zsh native/build.sh --prepare`. This can create a signing key and download dependencies.
+Run `zsh native/build.sh --check` to inspect an existing installation. To build and sign without replacing the installed app, run `zsh native/build.sh --prepare`. On first use, this can create the local signing key.
+
+If you upgraded from a version with its own wake engine, the installer leaves the old `~/Library/Application Support/Hey Jarvis/Runtime` folder in place for rollback. The current app does not use it.
 
 Hey Jarvis uses its own identity. The installer leaves older Hey Dot apps, shortcuts, and phrases in place. During updates, it checks for loss of existing Accessibility access and attempts to restore the previous app if necessary.

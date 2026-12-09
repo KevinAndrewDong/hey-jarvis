@@ -1,19 +1,6 @@
 # Third-party components and assets
 
-The [MIT license](LICENSE) applies to original contributions to Hey Jarvis (formerly Hey Dot). The source tree excludes Python wheels, model weights, recordings, personal shortcuts, and third-party assistant apps.
-
-## Runtime inputs
-
-The installer uses uv and Python 3.12. Direct dependencies are pinned in [native/requirements.txt](native/requirements.txt). The license labels below come from package metadata. Consult the upstream distributions for complete terms and bundled components.
-
-| Input | Version | Terms or provenance |
-| --- | --- | --- |
-| [NumPy](https://pypi.org/project/numpy/) | 2.5.5 | BSD-3-Clause, 0BSD, MIT, Zlib, CC0-1.0 |
-| [pypinyin](https://pypi.org/project/pypinyin/) | 0.55.0 | MIT |
-| [sherpa-onnx](https://pypi.org/project/sherpa-onnx/) | 2.0.3 | Apache license, see the upstream package |
-| [Keyword model archive](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models) | sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20 | Downloaded on first installation if absent. Check model and lexicon redistribution terms separately before shipping any binaries. |
-
-[model_files.py](model_files.py) records the archive URL and SHA-256 digests for the archive and five selected files. The local build embeds those five files. A source release does not grant permission to distribute a built app containing those files. Apple provides the system voices and frameworks. Each assistant runs in its own official client.
+The [MIT license](LICENSE) applies to original contributions to Hey Jarvis (formerly Hey Dot). The app uses Apple frameworks and macOS Vocal Shortcuts. Each assistant runs in its own official client. The installer uses the system Python 3 standard library and Apple command-line tools.
 
 ## Repository assets
 

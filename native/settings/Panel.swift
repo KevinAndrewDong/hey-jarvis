@@ -22,7 +22,7 @@ final class Phone: ObservableObject {
     }
 
     private let setupKey = "offeredVoiceSetup"
-    var needsSetup: Bool { state.system && !UserDefaults.standard.bool(forKey: setupKey) }
+    var needsSetup: Bool { state.supported && !UserDefaults.standard.bool(forKey: setupKey) }
 
     func firstLaunch() {
         guard state.verified, needsSetup else { return }
@@ -49,7 +49,7 @@ final class Phone: ObservableObject {
 
     func openSetup() {
         refresh(check: true)
-        guard state.verified, state.system else { show(state.reason ?? "请检查安装"); return }
+        guard state.verified, state.supported else { show(state.reason ?? "请检查安装"); return }
         presentGuide?()
         UserDefaults.standard.set(true, forKey: setupKey)
     }
@@ -111,14 +111,16 @@ struct Preferences: View {
                     }
                     ForEach(items) { item in Text(item.name).tag(item.id) }
                 }.disabled(items.isEmpty)
-                Text(state.system ? "单击 Dock 或说「Hey Jarvis」呼叫默认助手。" : "单击 Dock 或说「\(phone.dialer.phrase)」呼叫默认助手。")
+                Text(state.supported ? "单击 Dock 或说「Hey Jarvis」呼叫默认助手。" : "单击 Dock 图标呼叫默认助手。")
                     .foregroundStyle(.secondary).font(.callout)
             }
             Section {
-                HStack {
-                    Text("语音唤醒")
-                    Spacer()
-                    Button("设置向导…") { phone.openSetup() }.disabled(!state.verified || !state.system)
+                if state.supported {
+                    HStack {
+                        Text("语音唤醒")
+                        Spacer()
+                        Button("设置向导…") { phone.openSetup() }.disabled(!state.verified)
+                    }
                 }
                 Text(phone.notice ?? state.reason ?? (state.status.isEmpty ? "暂无通话记录" : state.status))
                     .foregroundStyle(.secondary).font(.callout).lineLimit(2)
@@ -126,7 +128,9 @@ struct Preferences: View {
             DisclosureGroup("高级", isExpanded: $advanced) {
                 if state.supported { Button("管理人声快捷指令…") { workspace.open(voiceSettings) } }
                 Button("查看辅助功能权限…") { workspace.open(accessSettings) }
-                Button("复制默认呼叫链接") { phone.copy() }.disabled(state.link == nil)
+                if state.supported {
+                    Button("复制默认呼叫链接") { phone.copy() }.disabled(state.link == nil)
+                }
             }
         }
         .formStyle(.grouped).frame(width: 430, height: advanced ? 460 : 320)

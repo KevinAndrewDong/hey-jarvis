@@ -3,6 +3,9 @@ import Security
 import CryptoKit
 
 let workspace = NSWorkspace.shared
+let support = FileManager.default.homeDirectoryForCurrentUser
+    .appendingPathComponent("Library/Application Support/Hey Jarvis")
+
 // One private preferences domain for settings and the built-in dialer.
 let identifier = "local.heyjarvis.launcher"
 
@@ -23,13 +26,9 @@ func isPinned() -> Bool {
 
 func readState(verified: Bool) -> CallState {
     let preferences = UserDefaults.standard.persistentDomain(forName: identifier) ?? [:]
-    var supported = false
-    #if arch(arm64)
-    if #available(macOS 15, *) { supported = true }
-    #endif
     let running = NSRunningApplication.current.bundleIdentifier == Bundle.main.bundleIdentifier
     let status = (try? String(contentsOf: support.appendingPathComponent("status.txt"), encoding: .utf8))?
         .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-    return CallState(verified: verified, running: running, supported: supported,
+    return CallState(verified: verified, running: running, supported: CallState.supportsVocalShortcuts,
                      status: status, preferences: preferences)
 }

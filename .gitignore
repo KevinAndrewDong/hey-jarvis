@@ -31,7 +31,7 @@ Runtime/
 *.p12
 *.mobileprovision
 
-# Local call links, user data, recordings and model assets
+# Local call links, user data and recordings
 *.shortcut
 !native/setup/Call.shortcut
 *.wflow
@@ -43,10 +43,4 @@ status.txt
 *.aiff
 *.mov
 *.mp4
-*.onnx
-*.phone
-tokens.txt
-*.tar.bz2
-*.tar.gz
-/model/
 coverage/

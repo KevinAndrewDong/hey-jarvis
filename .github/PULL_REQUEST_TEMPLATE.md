@@ -10,7 +10,7 @@ Include the client and macOS versions when relevant. Mark anything you could not
 | --- | --- |
 | `/bin/zsh -f scripts/check.zsh` and `git diff --check` | |
 | Fresh install or upgrade and existing permissions | |
-| Synthetic audio and spoken activation, reported separately | |
+| Dock activation and macOS Vocal Shortcuts, reported separately | |
 | Opening the call screen and two-way audio, reported separately | |
 | Cancellation, duplicate triggers, and switching assistants | |
 

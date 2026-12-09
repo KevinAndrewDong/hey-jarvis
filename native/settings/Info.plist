@@ -14,7 +14,6 @@
     <key>CFBundleURLName</key><string>local.heyjarvis.call</string>
     <key>CFBundleURLSchemes</key><array><string>heyjarvis</string></array>
   </dict></array>
-  <key>NSMicrophoneUsageDescription</key><string>仅在选择本地监听时，用麦克风在本机识别唤醒词与挂断词。</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>CFBundleIconFile</key><string>HeyJarvis.icns</string>
   <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>

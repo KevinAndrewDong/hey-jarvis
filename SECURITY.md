@@ -9,7 +9,7 @@ Use **Security → Report a vulnerability** on GitHub when private reporting is 
 ## Permissions and data
 
 - **Accessibility.** The Hey Jarvis app uses this permission for setup and call controls. You approve system permissions, confirm shortcut imports, and record your phrase yourself.
-- **Microphone.** Local listening uses the microphone continuously. In system mode, macOS handles the phrase and can keep listening after the app quits. Each voice client manages its own microphone access and conversation data.
+- **Microphone.** Hey Jarvis does not capture audio. If you enable Vocal Shortcuts, macOS listens for your phrase even after Hey Jarvis quits. Each voice client manages its own microphone access and conversation data.
 - **Call links.** The shortcut contains a random identifier for the default call action on this Mac. Anyone with the link may be able to trigger a call on that Mac. The identifier lives in app preferences and the shortcut. Copying a link places it on the clipboard. Shortcuts may sync to other devices.
 - **Client identity.** Hey Jarvis checks the expected client path, bundle ID, and signing team. It registers the `heyjarvis` URL scheme and rejects extra parameters, multiple links, and legacy call links.
 
@@ -37,4 +37,4 @@ Any code that can invoke an authorized signing tool could misuse that identity. 
 
 Keep the original key and `~/Library/Application Support/Hey Jarvis/signing.der`. The installer checks the certificate, bundle structure, and signing requirements in both directions before an update. A missing key or expired certificate blocks upgrades. The certificate lasts ten years. Backups live in the `Backups/` folder beside the certificate record.
 
-The signing identity belongs to this Mac. Share source code only. Before distributing a built app, review the [third-party terms](THIRD_PARTY.md), including the model and lexicon, and use a suitable distribution identity.
+The signing identity belongs to this Mac. Share source code only. Before distributing a built app, review the [third-party terms](THIRD_PARTY.md) and use a suitable distribution identity.

@@ -24,7 +24,7 @@ On first use, Hey Jarvis picks the first available assistant in the order above.
 
 ## Install from source
 
-You need an Apple silicon Mac running macOS 13 or later, Xcode Command Line Tools, [uv](https://docs.astral.sh/uv/), and write access to `/Applications`. The build uses the Samantha and Tingting system voices. The first build needs internet access to fetch Python 3.12, [dependencies and a wake word model](THIRD_PARTY.md).
+You need an Apple silicon Mac running macOS 13 or later, Xcode Command Line Tools, and write access to `/Applications`. The installer uses the system Python 3 and its standard library. The app runs entirely in Swift using macOS frameworks.
 
 1. Install a supported Mac app, sign in, and try its voice feature.
 2. Review the source, then run the following command from the repository root without `sudo`.
@@ -40,9 +40,9 @@ You need an Apple silicon Mac running macOS 13 or later, Xcode Command Line Tool
 
 On **macOS 15 or later**, the setup assistant uses Apple’s Vocal Shortcuts. Confirm one shortcut and repeat “Hey Jarvis” when prompted. You can skip setup to use the Dock alone.
 
-On **macOS 13 and 14**, the app defaults to local listening. This requires microphone access. You can decline it and still use the Dock.
+On **macOS 13 and 14**, use the Dock to call. Voice activation requires macOS 15 or later.
 
-Both listening modes show the macOS microphone indicator. The assistant handles the conversation, follow-up questions, and tasks. [Setup and troubleshooting](docs/setup.md) covers permissions, custom phrases, and pausing calls. The app interface currently uses Simplified Chinese.
+Hey Jarvis never accesses the microphone. macOS listens for your phrase while Vocal Shortcuts is enabled and may show the microphone indicator. The assistant handles the call and follow-up requests. See [setup and troubleshooting](docs/setup.md) for permissions, custom phrases, and pause controls. The app interface currently uses Simplified Chinese.
 
 ## Updates and contributions
 
